@@ -33,14 +33,14 @@ describe('cellCommand', () => {
         const net = netWith(createArc({ source: 'p', target: 't', weight: 1 }));
 
         expect(cellCommand(net, view('input'), 'p', 't', 3)).toEqual({
-            type: 'setAttribute', id: 'p->t', key: 'weight', value: 3,
+            type: 'setAttribute', id: 'p->t:regular', key: 'weight', value: 3,
         });
     });
 
     it('deletes the arc when 0 is written', () => {
         const net = netWith(createArc({ source: 'p', target: 't' }));
 
-        expect(cellCommand(net, view('input'), 'p', 't', 0)).toEqual({ type: 'deleteElement', id: 'p->t' });
+        expect(cellCommand(net, view('input'), 'p', 't', 0)).toEqual({ type: 'deleteElement', id: 'p->t:regular' });
     });
 
     it('uses transition -> place direction in the output matrix', () => {
@@ -50,14 +50,25 @@ describe('cellCommand', () => {
         expect(command.target).toBe('p');
     });
 
-    it('changes the arc type when another matrix is edited', () => {
+    it('adds an arc of its own type when another matrix already has an arc there', () => {
         const net = netWith(createArc({ source: 'p', target: 't' }));
 
         expect(cellCommand(net, view('inhibitor'), 'p', 't', 2)).toEqual({
-            type: 'updateArc',
-            id: 'p->t',
-            values: { type: ARC_TYPE.INHIBITOR, weight: 2 },
+            type: 'addArc',
+            source: 'p',
+            target: 't',
+            arcType: ARC_TYPE.INHIBITOR,
+            weight: 2,
         });
+    });
+
+    it('deletes only the arc of its own type', () => {
+        const net = netWith(
+            createArc({ source: 'p', target: 't' }),
+            createArc({ source: 'p', target: 't', arcType: ARC_TYPE.INHIBITOR, weight: 2 }),
+        );
+
+        expect(cellCommand(net, view('inhibitor'), 'p', 't', 0)).toEqual({ type: 'deleteElement', id: 'p->t:inhibitor' });
     });
 
     it('ignores 0 in a matrix whose arc has another type', () => {

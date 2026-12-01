@@ -5,7 +5,7 @@ import { THEMES } from '../../../theme';
 import { ARC_CONFIG } from '../../../constants/layout';
 import { ARC_TYPE } from '../../../constants/net';
 import { useLongPress } from '../../../hooks/useLongPress';
-import { edgePoint, controlPoint, curvePoint, normal } from '../../../utils/geometry';
+import { controlPoint, curvePoint, normal, rayExit, spreadOrigin } from '../../../utils/geometry';
 import { ARC_MARKERS } from './ArcMarkers';
 
 /**
@@ -17,7 +17,7 @@ import { ARC_MARKERS } from './ArcMarkers';
  * @param {Object} props.targetNode - The target node object (Place or Transition).
  * @returns {JSX.Element|null} SVG group element or null if nodes are missing.
  */
-export const ArcEdge = ({ arc, sourceNode, targetNode, isCurved }) => {
+export const ArcEdge = ({ arc, sourceNode, targetNode, offset = 0 }) => {
   const activeThemeKey = useSettingsStore((state) => state.activeTheme);
   const theme = THEMES[activeThemeKey] || THEMES.dark;
   const select = usePetriStore((state) => state.select);
@@ -45,10 +45,11 @@ export const ArcEdge = ({ arc, sourceNode, targetNode, isCurved }) => {
     openInspector(arc.id);
   };
 
-  const control = controlPoint(sourceNode, targetNode, isCurved ? ARC_CONFIG.CURVE_OFFSET_PX : 0)
+  const control = controlPoint(sourceNode, targetNode, offset);
 
-  const start = edgePoint(sourceNode, control);
-  const end = edgePoint(targetNode, control);
+  const side = normal(sourceNode, targetNode);
+  const start = rayExit(sourceNode, spreadOrigin(sourceNode, side, offset), control);
+  const end = rayExit(targetNode, spreadOrigin(targetNode, side, offset), control);
   
   const Marker = ARC_MARKERS[arc.arcType];
 

@@ -54,7 +54,7 @@ export const createArc = ({ source, target, weight = 1, arcType = ARC_TYPE.REGUL
     const normalizedType = ARC_TYPES.includes(arcType) ? arcType : ARC_TYPE.REGULAR;
 
     return {
-        id: arcId(source, target),
+        id: arcId(source, target, normalizedType),
         type: 'arc',
         source,
         target,
@@ -63,7 +63,11 @@ export const createArc = ({ source, target, weight = 1, arcType = ARC_TYPE.REGUL
     };
 };
 
-export const arcId = (source, target) => `${source}->${target}`;
+/**
+ * Arc id. The type is part of it: between one place and one transition there can be
+ * one arc of every type at the same time (p->t:regular, p->t:read, ...).
+ */
+export const arcId = (source, target, arcType = ARC_TYPE.REGULAR) => `${source}->${target}:${arcType}`;
 
 /**
  * First free node name with the given prefix: p1, p2, ... .

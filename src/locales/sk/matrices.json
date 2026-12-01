@@ -38,9 +38,7 @@
         "removedArcs_few": "Spolu s {{count}} hranami.",
         "removedArcs_many": "Spolu s {{count}} hranami.",
         "removedArcs_other": "Spolu s {{count}} hranami.",
-        "noArcs": "Nemalo žiadne hrany.",
-        "arcTypeChangedTitle": "Typ hrany zmenený",
-        "arcTypeChangedMessage": "{{id}}: {{from}} → {{to}}"
+        "noArcs": "Nemalo žiadne hrany."
     },
     "table": {
         "deletePlace": "Odstrániť miesto {{id}}",

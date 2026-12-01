@@ -18,14 +18,12 @@ export function cellCommand(net, view, placeId, transitionId, value) {
 
     if (!Number.isInteger(weight) || weight < 0) return null;
 
-    const id = arcId(source, target);
+    // Each matrix edits only arcs of its own type, other types between the same nodes stay
+    const id = arcId(source, target, view.arcType);
     const arc = net.arcs.find((a) => a.id === id);
 
     if (!arc) {
         return weight > 0 ? { type: 'addArc', source, target, arcType: view.arcType, weight } : null;
-    }
-    if (arc.arcType !== view.arcType) {
-        return weight > 0 ? { type: 'updateArc', id, values: { type: view.arcType, weight } } : null;
     }
     if (weight === 0) {
         return { type: 'deleteElement', id };

@@ -15,9 +15,9 @@ export const DIAGNOSTIC = {
     UNDECLARED_NAME: 'undeclaredName',             // name
     INVALID_ARC_ENDPOINTS: 'invalidArcEndpoints',  // kind (context), from, to
     SPECIAL_ARC_DIRECTION: 'specialArcDirection',  // type
-    DUPLICATE_ARC: 'duplicateArc',                 // arc, line
+    DUPLICATE_ARC: 'duplicateArc',                 // arc, type, line
     DUPLICATE_RESET_ARC: 'duplicateResetArc',      // arc, line
-    ARC_TYPE_CONFLICT: 'arcTypeConflict',          // arc, line, firstType, type
+    BLOCKED_TRANSITION: 'blockedTransition',       // place, transition
     RESET_ARC_WEIGHT: 'resetArcWeight',            // arc
     DUPLICATE_ATTRIBUTE: 'duplicateAttribute',     // key, owner, firstKey, line
     UNKNOWN_ATTRIBUTE: 'unknownAttribute',         // key, kind (context), suggestion?
