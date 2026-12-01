@@ -68,7 +68,17 @@ function changesFor(code, statements, command) {
  * @returns {Array<Object>}
  */
 function statementsOf(statements, id) {
-    return statements.filter((s) => (s.type === 'arc' ? arcId(s.from, s.to) === id : s.name === id));
+    return statements.filter((s) => (s.type === 'arc' ? arcIdOf(s) === id : s.name === id));
+}
+
+/**
+ * Id of the arc a statement belongs to (the type is part of the id).
+ * @param {Object} statement - Arc statement.
+ * @returns {string}
+ */
+function arcIdOf(statement) {
+    const typeAttr = statement.attributes.find((attr) => canonicalKey(attr.key) === 'type');
+    return arcId(statement.from, statement.to, typeAttr?.value ?? ARC_TYPE.REGULAR);
 }
 
 /**
@@ -164,7 +174,7 @@ function setAttributes(statements, id, values) {
 function deleteElement(code, statements, id) {
     const isArc = id.includes('->');
     const doomed = statements.filter((s) =>
-        isArc ? s.type === 'arc' && arcId(s.from, s.to) === id : s.name === id || s.from === id || s.to === id
+        isArc ? s.type === 'arc' && arcIdOf(s) === id : s.name === id || s.from === id || s.to === id
     );
 
     return mergeRanges(doomed.map((s) => removalRange(code, s)));

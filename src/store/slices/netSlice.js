@@ -12,12 +12,26 @@ const netOf = (state) => ({ places: state.places, transitions: state.transitions
 
 /**
  * Editor references (selection, arc being drawn) that still point to an existing element.
+ * When an arc changed its type (and so its id), the reference follows it.
  */
-const editorRefs = (state, net) => ({
-    selectedId: findElement(net, state.selectedId) ? state.selectedId : null,
-    inspectedId: findElement(net, state.inspectedId) ? state.inspectedId : null,
-    connectingSourceId: findElement(net, state.connectingSourceId) ? state.connectingSourceId : null,
-});
+const editorRefs = (state, net, previous = null) => {
+    const follow = (id) => {
+        if (findElement(net, id)) return id;
+        const old = previous && findElement(previous, id);
+        if (old?.type !== 'arc') return null;
+
+        const renamed = net.arcs.find(
+            (arc) => arc.source === old.source && arc.target === old.target && !findElement(previous, arc.id)
+        );
+        return renamed?.id ?? null;
+    };
+
+    return {
+        selectedId: follow(state.selectedId),
+        inspectedId: follow(state.inspectedId),
+        connectingSourceId: findElement(net, state.connectingSourceId) ? state.connectingSourceId : null,
+    };
+};
 
 /**
  * Petri net model: places, transitions, arcs and the commands that change them.
@@ -51,12 +65,12 @@ export const createNetSlice = (set, get) => ({
             const next = applyCommand(current, command);
             if (next === current) return {};
 
-            if (state.language !== 'dpn') return { ...next, ...editorRefs(state, next) };
+            if (state.language !== 'dpn') return { ...next, ...editorRefs(state, next, current) };
 
             const code = applyCommandToCode(state.code, command);
             if (code === null) return {};
 
-            return { ...next, ...editorRefs(state, next), code };
+            return { ...next, ...editorRefs(state, next, current), code };
         }),
 
     // wrappers - each one builds a command and executes it.

@@ -36,9 +36,7 @@
         "transitionDeleted": "Transition {{id}} deleted",
         "removedArcs_one": "Removed with {{count}} arc.",
         "removedArcs_other": "Removed with {{count}} arcs.",
-        "noArcs": "It had no arcs.",
-        "arcTypeChangedTitle": "Arc type changed",
-        "arcTypeChangedMessage": "{{id}}: {{from}} → {{to}}"
+        "noArcs": "It had no arcs."
     },
     "table": {
         "deletePlace": "Delete place {{id}}",

@@ -17,17 +17,17 @@ describe('updateArc', () => {
 
         const next = applyCommand(net, {
             type: 'updateArc',
-            id: 'p->t',
+            id: 'p->t:regular',
             values: { type: ARC_TYPE.INHIBITOR, weight: 3 },
         });
 
-        expect(arcOf(next, 'p->t')).toMatchObject({ arcType: ARC_TYPE.INHIBITOR, weight: 3 });
+        expect(arcOf(next, 'p->t:inhibitor')).toMatchObject({ arcType: ARC_TYPE.INHIBITOR, weight: 3 });
     });
 
     it('returns the same net when the arc does not exist', () => {
         const net = baseNet();
 
-        const next = applyCommand(net, { type: 'updateArc', id: 'p->t', values: { weight: 2 } });
+        const next = applyCommand(net, { type: 'updateArc', id: 'p->t:regular', values: { weight: 2 } });
 
         expect(next).toBe(net);
     });
@@ -37,18 +37,18 @@ describe('updateArc', () => {
 
         const next = applyCommand(net, {
             type: 'updateArc',
-            id: 'p->t',
+            id: 'p->t:regular',
             values: { type: ARC_TYPE.RESET, weight: 5 },
         });
 
-        expect(arcOf(next, 'p->t')).toMatchObject({ arcType: ARC_TYPE.RESET, weight: 1 });
+        expect(arcOf(next, 'p->t:reset')).toMatchObject({ arcType: ARC_TYPE.RESET, weight: 1 });
     });
 
     it.each([ARC_TYPE.READ, ARC_TYPE.INHIBITOR, ARC_TYPE.RESET])(
         'rejects %s on a transition -> place arc', (arcType) => {
             const net = baseNet(createArc({ source: 't', target: 'p' }));
 
-            const next = applyCommand(net, { type: 'updateArc', id: 't->p', values: { type: arcType } });
+            const next = applyCommand(net, { type: 'updateArc', id: 't->p:regular', values: { type: arcType } });
 
             expect(next).toBe(net);
         }
@@ -59,7 +59,7 @@ describe('updateArc', () => {
 
         const next = applyCommand(net, {
             type: 'updateArc',
-            id: 'p->t',
+            id: 'p->t:regular',
             values: { weight },
         });
 
@@ -72,7 +72,7 @@ describe('updateArc', () => {
 
         const next = applyCommand(net, {
             type: 'updateArc',
-            id: 'p->t',
+            id: 'p->t:regular',
             values: { weight: 4 },
         });
 
@@ -89,12 +89,12 @@ describe('setAttribute', () => {
 
         const next = applyCommand(net, {
             type: 'setAttribute',
-            id: 'p->t',
+            id: 'p->t:regular',
             key: 'weight',
             value: 5,
         });
 
-        expect(arcOf(next, 'p->t').weight).toBe(5);
+        expect(arcOf(next, 'p->t:regular').weight).toBe(5);
     });
 
     it('changes the tokens of a place', () => {
@@ -133,7 +133,7 @@ describe('addArc', () => {
             weight: 4,
         });
 
-        expect(arcOf(next, 'p->t')).toMatchObject({ weight: 4, arcType: ARC_TYPE.REGULAR });
+        expect(arcOf(next, 'p->t:regular')).toMatchObject({ weight: 4, arcType: ARC_TYPE.REGULAR });
     });
 
     it('does not add a second arc between the same nodes', () => {
@@ -166,6 +166,14 @@ describe('addArc', () => {
 
         expect(next).toBe(net);
     });
+
+    it('adds an arc of another type next to an existing one', () => {
+        const net = baseNet(createArc({ source: 'p', target: 't' }));
+
+        const next = applyCommand(net, { type: 'addArc', source: 'p', target: 't', arcType: ARC_TYPE.RESET });
+
+        expect(next.arcs.map((arc) => arc.id)).toEqual(['p->t:regular', 'p->t:reset']);
+    });
 });
 
 
@@ -184,6 +192,19 @@ describe('deleteElement', () => {
 
         expect(next.places.map((place) => place.id)).not.toContain('p1');
         expect(next.arcs).toHaveLength(1);
-        expect(next.arcs[0].id).toBe('t->p2');
+        expect(next.arcs[0].id).toBe('t->p2:regular');
+    });
+});
+
+describe('updateArc with several types', () => {
+    it('refuses to change the type to one that already exists between the nodes', () => {
+        const net = baseNet(
+            createArc({ source: 'p', target: 't' }),
+            createArc({ source: 'p', target: 't', arcType: ARC_TYPE.READ }),
+        );
+
+        const next = applyCommand(net, { type: 'updateArc', id: 'p->t:regular', values: { type: ARC_TYPE.READ } });
+
+        expect(next).toBe(net);
     });
 });

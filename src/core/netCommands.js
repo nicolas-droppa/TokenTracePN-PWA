@@ -56,9 +56,10 @@ function addNode(net, listName, node) {
 
 function addArc(net, { source, target, arcType, weight }) {
     if (!isValidArc(source, target, net.places, net.transitions)) return net;
-    if (findElement(net, arcId(source, target))) return net; // one arc per pair of nodes
+    const arc = createArc({ source, target, arcType, weight });
+    if (findElement(net, arc.id)) return net; // one arc per pair of nodes and type
 
-    return { ...net, arcs: [...net.arcs, createArc({ source, target, arcType, weight })] };
+    return { ...net, arcs: [...net.arcs, arc] };
 }
 
 function updateArc(net, { id, values }) {
@@ -76,6 +77,10 @@ function updateArc(net, { id, values }) {
     }
 
     if (nextArc.arcType === ARC_TYPE.RESET) nextArc.weight = 1;
+
+    // The type is part of the id: a changed type means a new id, which must not be taken
+    nextArc.id = arcId(nextArc.source, nextArc.target, nextArc.arcType);
+    if (nextArc.id !== id && findElement(net, nextArc.id)) return net;
 
     return { ...net, arcs: net.arcs.map((item) => (item.id === id ? nextArc : item)) };
 }

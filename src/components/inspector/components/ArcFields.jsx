@@ -9,6 +9,14 @@ export const ArcFields = ({ element, isRunning, theme }) => {
     const setAttribute = usePetriStore((s) => s.setAttribute);
     const places = usePetriStore((s) => s.places);
     const transitions = usePetriStore((s) => s.transitions);
+    const arcs = usePetriStore((s) => s.arcs);
+
+    const takenTypes = new Set(
+        arcs
+            .filter((arc) => arc.source === element.source && arc.target === element.target && arc.id !== element.id)
+            .map((arc) => arc.arcType)
+    );
+    const isDisabled = (type) => takenTypes.has(type) || (type !== ARC_TYPE.REGULAR && !isPlaceToTransition);
 
     const isPlaceToTransition =
         places.some((place) => place.id === element.source) &&
@@ -40,10 +48,10 @@ export const ArcFields = ({ element, isRunning, theme }) => {
                 disabled={isRunning}
                 onChange={(nextValue) => setAttribute(element.id, 'type', nextValue)}
                 options={[
-                    { value: ARC_TYPE.REGULAR, label: t('common:arcTypes.regular') },
-                    { value: ARC_TYPE.READ, label: t('common:arcTypes.read'), disabled: !isPlaceToTransition },
-                    { value: ARC_TYPE.INHIBITOR, label: t('common:arcTypes.inhibitor'), disabled: !isPlaceToTransition },
-                    { value: ARC_TYPE.RESET, label: t('common:arcTypes.reset'), disabled: !isPlaceToTransition },
+                    { value: ARC_TYPE.REGULAR, label: t('common:arcTypes.regular'), disabled: isDisabled(ARC_TYPE.REGULAR) },
+                    { value: ARC_TYPE.READ, label: t('common:arcTypes.read'), disabled: isDisabled(ARC_TYPE.READ) },
+                    { value: ARC_TYPE.INHIBITOR, label: t('common:arcTypes.inhibitor'), disabled: isDisabled(ARC_TYPE.INHIBITOR) },
+                    { value: ARC_TYPE.RESET, label: t('common:arcTypes.reset'), disabled: isDisabled(ARC_TYPE.RESET) },
                 ]}
                 theme={theme}
             />

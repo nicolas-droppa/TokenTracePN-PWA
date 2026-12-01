@@ -21,6 +21,7 @@ export function checkSemantics(model) {
         ...checkArcEndpoints(ctx),
         ...checkSpecialArcDirection(ctx),
         ...checkUniqueArcs(ctx),
+        ...checkBlockingArcs(ctx),
         ...checkArcWeights(ctx),
         // attributes
         ...checkUniqueAttributes(ctx),
@@ -234,20 +235,52 @@ function checkSpecialArcDirection({ arcs, symbols }) {
 }
 
 /**
- * p1 -> t1; p1 -> t1;
+ * p1 -> t1; p1 -> t1;   (arcs of the same type are merged, different types may coexist)
  */
 function checkUniqueArcs({ arcs }) {
-    return findDuplicates(arcs, (arc) => labelOf(arc)).map(({ item, first, key }) => {
-        const itemType = arcTypeOf(item);
-        const firstType = arcTypeOf(first);
-
-        if (itemType === firstType) {
-            const code = itemType === ARC_TYPE.RESET ? DIAGNOSTIC.DUPLICATE_RESET_ARC : DIAGNOSTIC.DUPLICATE_ARC;
-            return diagnostic('info', code, { arc: key, line: first.line }, item);
-        }
-
-        return diagnostic('error', DIAGNOSTIC.ARC_TYPE_CONFLICT, { arc: key, line: first.line, firstType, type: itemType }, item);
+    return findDuplicates(arcs, (arc) => `${labelOf(arc)}:${arcTypeOf(arc)}`).map(({ item, first }) => {
+        const type = arcTypeOf(item);
+        const code = type === ARC_TYPE.RESET ? DIAGNOSTIC.DUPLICATE_RESET_ARC : DIAGNOSTIC.DUPLICATE_ARC;
+        return diagnostic('info', code, { arc: labelOf(item), type, line: first.line }, item);
     });
+}
+
+/**
+ * p1 -> t1 (w: 2); p1 -> t1 (t: "inhibitor", w: 1);
+ * The inhibitor needs fewer tokens than the other arcs need at least, so t1 can never fire.
+ * Weights of the same type are summed, the same way the builder merges them.
+ */
+function checkBlockingArcs({ arcs, symbols }) {
+    const pairs = new Map(); // "p->t" -> { inhibitor: first inhibitor statement, weights: { type: sum } }
+
+    for (const arc of arcs) {
+        if (symbols.get(arc.from)?.keyword !== 'place' || symbols.get(arc.to)?.keyword !== 'transition') continue;
+
+        const type = arcTypeOf(arc);
+        const pair = pairs.get(labelOf(arc)) ?? { inhibitor: null, weights: {} };
+        pair.weights[type] = (pair.weights[type] ?? 0) + weightOf(arc);
+        if (type === ARC_TYPE.INHIBITOR && !pair.inhibitor) pair.inhibitor = arc;
+        pairs.set(labelOf(arc), pair);
+    }
+
+    return [...pairs.values()]
+        .filter(({ inhibitor, weights }) =>
+            inhibitor && weights[ARC_TYPE.INHIBITOR] <= Math.max(weights[ARC_TYPE.REGULAR] ?? 0, weights[ARC_TYPE.READ] ?? 0)
+        )
+        .map(({ inhibitor }) =>
+            diagnostic('warning', DIAGNOSTIC.BLOCKED_TRANSITION, { place: inhibitor.from, transition: inhibitor.to }, inhibitor)
+        );
+}
+
+/**
+ * Weight written on an arc statement, 1 when missing or invalid (invalid values are reported elsewhere).
+ * @param {Object} statement - Arc statement.
+ * @returns {number}
+ */
+function weightOf(statement) {
+    const weightAttr = statement.attributes.find((attr) => canonicalKey(attr.key) === 'weight');
+    const weight = Number(weightAttr?.value);
+    return Number.isInteger(weight) && weight > 0 ? weight : 1;
 }
 
 /**

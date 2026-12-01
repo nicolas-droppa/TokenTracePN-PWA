@@ -7,8 +7,8 @@ import { canonicalKey, kindOf, matchesSchema, modelField } from './dpnSchema.js'
  * Builds the Petri net model (see core/models.js) from a DPN AST.
  *
  * Meant to run only on code without errors. Whatever the semantic checker reports as
- * a warning is resolved the way its message says: the first declaration, the first arc
- * between two nodes and the first value of an attribute win, the rest is ignored.
+ * a warning is resolved the way its message says: the first declaration and the first value
+ * of an attribute win, the rest is ignored. Arcs of the same type between the same nodes are merged.
  *
  * @param {Object} ast - `model` returned by dpnParser.parse().
  * @returns {import('../models.js').Net}
@@ -74,8 +74,8 @@ function collectNodeFields(statements, symbols) {
 }
 
 /**
- * Arcs between existing nodes of different kinds, one per pair of nodes.
- * Duplicate arcs of the same type sum their weights; conflicting arc types keep the first one.
+ * Arcs between existing nodes of different kinds, one per pair of nodes and arc type.
+ * Duplicate arcs of the same type sum their weights (a reset arc stays a reset arc with weight 1).
  * @returns {import('../models.js').Arc[]}
  */
 function buildArcs(statements, symbols) {
@@ -88,9 +88,9 @@ function buildArcs(statements, symbols) {
         const to = symbols.get(statement.to);
         if (!from || !to || from.keyword === to.keyword) continue;
 
-        const id = arcId(statement.from, statement.to);
         const fields = addAttributes({}, statement.attributes, 'arc');
         const arcType = fields.arcType ?? ARC_TYPE.REGULAR;
+        const id = arcId(statement.from, statement.to, arcType);
         const arc = createArc({ ...fields, source: statement.from, target: statement.to, arcType });
         const existing = arcsById.get(id);
 
@@ -99,9 +99,7 @@ function buildArcs(statements, symbols) {
             continue;
         }
 
-        if (existing.arcType === arcType) {
-            if (arcType !== ARC_TYPE.RESET) existing.weight += arc.weight;
-        }
+        if (arcType !== ARC_TYPE.RESET) existing.weight += arc.weight;
     }
 
     return [...arcsById.values()];

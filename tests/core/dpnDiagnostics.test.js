@@ -37,7 +37,7 @@ describe('semantic diagnostics', () => {
         ['read arc from a transition', `${NET} t -> p (t: "read");`, DIAGNOSTIC.SPECIAL_ARC_DIRECTION],
         ['duplicate arc', `${NET} p -> t; p -> t;`, DIAGNOSTIC.DUPLICATE_ARC],
         ['duplicate reset arc', `${NET} p -> t (t: "reset"); p -> t (t: "reset");`, DIAGNOSTIC.DUPLICATE_RESET_ARC],
-        ['arc type conflict', `${NET} p -> t; p -> t (t: "read");`, DIAGNOSTIC.ARC_TYPE_CONFLICT],
+        ['inhibitor blocks a regular arc', `${NET} p -> t (w: 2); p -> t (t: "inhibitor", w: 2);`, DIAGNOSTIC.BLOCKED_TRANSITION],
         ['reset arc with weight', `${NET} p -> t (t: "reset", w: 2);`, DIAGNOSTIC.RESET_ARC_WEIGHT],
         ['duplicate attribute', 'place p (x: 1, x: 2);', DIAGNOSTIC.DUPLICATE_ATTRIBUTE],
         ['unknown attribute', 'place p (color: "red");', DIAGNOSTIC.UNKNOWN_ATTRIBUTE],
@@ -52,12 +52,25 @@ describe('semantic diagnostics', () => {
         expect(find('place lonely;', DIAGNOSTIC.NOT_CONNECTED).params).toEqual({ kind: 'place', name: 'lonely' });
     });
 
-    it('passes both arc types on a conflict', () => {
-        expect(find(`${NET} p -> t; p -> t (t: "read");`, DIAGNOSTIC.ARC_TYPE_CONFLICT).params).toMatchObject({
-            arc: 'p->t',
-            firstType: 'regular',
-            type: 'read',
+    it('allows arcs of different types between the same nodes', () => {
+        const code = `${NET} p -> t; p -> t (t: "read"); p -> t (t: "inhibitor", w: 5); p -> t (t: "reset");`;
+        expect(parse(code).errors.filter((d) => d.severity !== 'info')).toEqual([]);
+    });
+
+    it('reports a merged duplicate with its type', () => {
+        expect(find(`${NET} p -> t (t: "read"); p -> t (t: "read");`, DIAGNOSTIC.DUPLICATE_ARC)).toMatchObject({
+            severity: 'info',
+            params: { arc: 'p->t', type: 'read', line: 1 },
         });
+    });
+
+    it('sums duplicate weights before checking a blocked transition', () => {
+        // inhibitor 1 + 2 = 3 allows up to 2 tokens, the regular arc needs 2 -> fine
+        expect(codesOf(`${NET} p -> t (w: 2); p -> t (t: "inhibitor", w: 1); p -> t (t: "inhibitor", w: 2);`))
+            .not.toContain(DIAGNOSTIC.BLOCKED_TRANSITION);
+        // inhibitor 2 allows up to 1 token, the read arc needs 2 -> never enabled
+        expect(find(`${NET} p -> t (t: "read", w: 2); p -> t (t: "inhibitor", w: 2);`, DIAGNOSTIC.BLOCKED_TRANSITION))
+            .toMatchObject({ severity: 'warning', params: { place: 'p', transition: 't' } });
     });
 
     it('never puts English text into diagnostics', () => {

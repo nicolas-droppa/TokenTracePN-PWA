@@ -1,6 +1,5 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ARC_TYPE } from '../../constants/net';
 import { usePetriStore } from '../../store/usePetriStore';
 import { useSettingsStore, useTheme } from '../../store/useSettingsStore';
 import { buildMatrices } from '../../core/analysis/matrices';
@@ -76,20 +75,6 @@ export const MatricesView = () => {
     const handleCellCommit = (view, placeId, transitionId, value) => {
         const command = cellCommand({ places, transitions, arcs }, view, placeId, transitionId, value);
         if (!command) return;
-
-        if (command.type === 'updateArc') {
-            const previousType = arcs.find((arc) => arc.id === command.id)?.arcType ?? ARC_TYPE.REGULAR;
-            notify({
-                status: NOTIFY_STATUS.INFO,
-                topic: NOTIFY_TOPIC.EDIT,
-                title: t('toasts.arcTypeChangedTitle'),
-                message: t('toasts.arcTypeChangedMessage', {
-                    id: command.id,
-                    from: t(`common:arcTypes.${previousType}`),
-                    to: t(`common:arcTypes.${command.values.type}`),
-                }),
-            });
-        }
 
         execute(command);
     };

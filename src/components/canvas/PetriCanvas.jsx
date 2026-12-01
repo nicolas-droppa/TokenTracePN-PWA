@@ -2,7 +2,7 @@ import React from 'react';
 import { usePetriStore } from '../../store/usePetriStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { THEMES } from '../../theme';
-import { CANVAS_CONFIG } from '../../constants/layout';
+import { CANVAS_CONFIG, ARC_CONFIG } from '../../constants/layout';
 import { MOUSE_BUTTON } from '../../constants/tools';
 import { getEnabledTransitions } from '../../core/petriEngine';
 import { useCanvasPanZoom } from '../../hooks/canvas/useCanvasPanZoom';
@@ -14,7 +14,7 @@ import { cellToCanvas } from '../../utils/grid';
 import { useElementSize } from '../../hooks/useElementSize';
 import { CanvasRulers } from './components/CanvasRulers';
 import { ElementPopup } from './components/ElementPopup';
-import { arcId } from '../../core/models';
+import { arcOffsets } from '../../utils/geometry';
 
 export const PetriCanvas = () => {
     // One selector per value - the canvas re-renders only when one of these changes
@@ -71,8 +71,8 @@ export const PetriCanvas = () => {
         () => toCanvasPositions(withDragPosition(storedTransitions, dragPosition)),
         [storedTransitions, dragPosition]
     );
-    const arcIds = React.useMemo(
-        () => new Set(arcs.map((arc) => arc.id)), 
+    const offsets = React.useMemo(
+        () => arcOffsets(arcs, { curve: ARC_CONFIG.CURVE_OFFSET_PX, spread: ARC_CONFIG.PARALLEL_SPREAD_PX }),
         [arcs]
     );
 
@@ -149,7 +149,6 @@ export const PetriCanvas = () => {
                         const targetNode =
                             places.find((p) => p.id === arc.target) ||
                             transitions.find((t) => t.id === arc.target);
-                        const isCurved = arcIds.has(arcId(arc.target, arc.source));
 
                         return (
                             <ArcEdge
@@ -157,7 +156,7 @@ export const PetriCanvas = () => {
                                 arc={arc}
                                 sourceNode={sourceNode}
                                 targetNode={targetNode}
-                                isCurved={isCurved}
+                                offset={offsets.get(arc.id) ?? 0}
                             />
                         );
                     })}
