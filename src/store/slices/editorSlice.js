@@ -9,6 +9,7 @@ export const createEditorSlice = (set, get) => ({
     selectedTool: 'select',
     selectedId: null,
     inspectedId: null,
+    renamingId: null,
     connectingSourceId: null,
     isMatrixEditable: false,
 
@@ -26,6 +27,14 @@ export const createEditorSlice = (set, get) => ({
 
     closeInspector: () => set({ inspectedId: null }),
 
+    /**
+     * Starts renaming a node right on the canvas (the quick actions bar hides meanwhile).
+     * @param {string} id - ID of the place or transition.
+     */
+    startRenaming: (id) => set({ renamingId: id, selectedId: id, inspectedId: null }),
+
+    stopRenaming: () => set({ renamingId: null }),
+
     startConnecting: (sourceId) => set({ connectingSourceId: sourceId }),
 
     cancelConnecting: () => set({ connectingSourceId: null }),
@@ -42,3 +51,5 @@ export const createEditorSlice = (set, get) => ({
 export const selectSelectedElement = (state) => findElement(state, state.selectedId);
 
 export const selectInspectedElement = (state) => findElement(state, state.inspectedId);
+
+export const selectRenamingElement = (state) => findElement(state, state.renamingId);

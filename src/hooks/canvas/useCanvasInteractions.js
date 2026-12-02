@@ -10,7 +10,7 @@ import {
 import { canvasToCell } from '../../utils/grid';
 
 /**
- * Mouse handling on the canvas: adding nodes, selection, deleting and dragging nodes.
+ * Mouse handling on the canvas: adding nodes, selection and dragging nodes.
  */
 export const useCanvasInteractions = ({
     selectedTool,
@@ -22,7 +22,6 @@ export const useCanvasInteractions = ({
     setSelectedTool,
     cancelConnecting,
     select,
-    deleteElement,
 }) => {
     const [dragPosition, setDragPosition] = useState(null);
     const [draggingNodeId, setDraggingNodeId] = useState(null);
@@ -36,6 +35,7 @@ export const useCanvasInteractions = ({
         if (e.button === MOUSE_BUTTON.RIGHT) return;
 
         if (shouldStartPanning(e.button, e.shiftKey, selectedTool)) {
+            select(null);
             startPanning(e.clientX, e.clientY);
             return;
         }
@@ -73,8 +73,8 @@ export const useCanvasInteractions = ({
                 cancelConnecting?.();
                 setSelectedTool(TOOLS.SELECT);
                 break;
-            case CANVAS_ACTION.DELETE_ELEMENT:
-                deleteElement(action.id);
+            case CANVAS_ACTION.SELECT_ELEMENT:
+                select(action.id);
                 break;
             default:
                 break;

@@ -17,10 +17,30 @@
         }
     },
     "popup": {
-        "close": "Zavrieť inšpektor"
+        "close": "Zavrieť inšpektor",
+        "back": "Späť na rýchle akcie"
     },
     "arcRules": {
         "invalidSource": "Čítacie, inhibičné a resetovacie hrany musia začínať v mieste."
     },
-    "codeErrors": "Na úpravu plátna opravte chyby v kóde"
+    "codeErrors": "Na úpravu plátna opravte chyby v kóde",
+    "quickActions": {
+        "label": "Rýchle akcie",
+        "edit": "Upraviť",
+        "delete": "Zmazať",
+        "rename": "Premenovať",
+        "tokensPlus": "Pridať token",
+        "tokensMinus": "Odobrať token",
+        "arcType": "Typ hrany",
+        "weightPlus": "Zvýšiť váhu",
+        "weightMinus": "Znížiť váhu",
+        "disabled": {
+            "noTokens": "Miesto nemá žiadne tokeny",
+            "resetWeight": "Resetovacia hrana nemá váhu",
+            "minWeight": "Najmenšia váha je 1",
+            "onlyRegular": "Hrana z prechodu do miesta môže byť iba bežná",
+            "taken": "Medzi týmito uzlami už je hrana tohto typu",
+            "placeToTransitionOnly": "Tento typ môže viesť iba z miesta do prechodu"
+        }
+    }
 }

@@ -5,6 +5,7 @@ import { useNodeConnecting } from '../../../hooks/canvas/useNodeConnecting';
 import { displayName } from '../../../core/models';
 import { THEMES } from '../../../theme';
 import { NODE_CONFIG } from '../../../constants/layout';
+import { usePetriStore } from '../../../store/usePetriStore';
 
 /**
  * Renders a single transition. In run mode an enabled transition is filled
@@ -30,6 +31,7 @@ export const TransitionNode = ({
 
   const [isFlashing, setIsFlashing] = React.useState(false);
 
+  const isRenaming = usePetriStore((s) => s.renamingId === transition.id);
   const { isConnectingSource, isInvalidTarget, isInvalidSource, containerProps } = useNodeConnecting(transition, onMouseDown);
 
   const size = NODE_CONFIG.TRANSITION_SIZE_PX;
@@ -114,7 +116,7 @@ export const TransitionNode = ({
         className="text-xs font-medium select-none"
         pointerEvents="none"
       >
-        {displayName(transition)}
+        {isRenaming ? '' : displayName(transition)}
       </text>
     </g>
   );

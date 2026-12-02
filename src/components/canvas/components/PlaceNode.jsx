@@ -1,4 +1,5 @@
 import React from 'react';
+import { usePetriStore } from '../../../store/usePetriStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
 import { useNodeConnecting } from '../../../hooks/canvas/useNodeConnecting';
 import { displayName } from '../../../core/models';
@@ -17,6 +18,7 @@ export const PlaceNode = ({ place, tokens = 0, onMouseDown }) => {
   const activeThemeKey = useSettingsStore((state) => state.activeTheme);
   const theme = THEMES[activeThemeKey] || THEMES.dark;
 
+  const isRenaming = usePetriStore((s) => s.renamingId === place.id);
   const { isConnectingSource, isInvalidTarget, containerProps } = useNodeConnecting(place, onMouseDown);
 
   const strokeColor = isInvalidTarget ? theme.disabled.stroke : theme.place.stroke;
@@ -65,7 +67,7 @@ export const PlaceNode = ({ place, tokens = 0, onMouseDown }) => {
         className="text-xs font-medium select-none"
         pointerEvents="none"
       >
-        {displayName(place)}
+        {isRenaming ? '' : displayName(place)}
       </text>
     </g>
   );

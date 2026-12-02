@@ -17,10 +17,30 @@
         }
     },
     "popup": {
-        "close": "Close inspector"
+        "close": "Close inspector",
+        "back": "Back to quick actions"
     },
     "arcRules": {
         "invalidSource": "Read, inhibitor and reset arcs must start at a place."
     },
-    "codeErrors": "Fix the errors in the code to edit the canvas"
+    "codeErrors": "Fix the errors in the code to edit the canvas",
+    "quickActions": {
+        "label": "Quick actions",
+        "edit": "Edit",
+        "delete": "Delete",
+        "rename": "Rename",
+        "tokensPlus": "Add a token",
+        "tokensMinus": "Remove a token",
+        "arcType": "Arc type",
+        "weightPlus": "Increase weight",
+        "weightMinus": "Decrease weight",
+        "disabled": {
+            "noTokens": "The place has no tokens",
+            "resetWeight": "A reset arc has no weight",
+            "minWeight": "The smallest weight is 1",
+            "onlyRegular": "An arc from a transition to a place can only be regular",
+            "taken": "There already is an arc of this type between these nodes",
+            "placeToTransitionOnly": "This type can only go from a place to a transition"
+        }
+    }
 }

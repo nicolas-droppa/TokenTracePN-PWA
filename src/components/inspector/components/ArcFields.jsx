@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ARC_TYPE } from '../../../constants/net';
 import { usePetriStore } from '../../../store/usePetriStore';
 import { InputField } from './InputField';
+import { arcTypeOptions } from '../../../core/arcTypeRules';
 
 export const ArcFields = ({ element, isRunning, theme }) => {
     const { t } = useTranslation('inspector');

@@ -29,6 +29,7 @@ export const CANVAS_CONFIG = {
     POPUP_TO_ELEMENT_GAP_PX: 24,
     POPUP_BORDER_PX: 8,
     MOBILE_POPUP_POSITION_OFFSET_IN_CANVAS_PX: 16,
+    EDIT_POPUP_HEIGHT_PX: { place: 330, transition: 320, arc: 220 },
 };
 
 export const AUTO_LAYOUT = {

@@ -30,6 +30,7 @@ const editorRefs = (state, net, previous = null) => {
         selectedId: follow(state.selectedId),
         inspectedId: follow(state.inspectedId),
         connectingSourceId: findElement(net, state.connectingSourceId) ? state.connectingSourceId : null,
+        renamingId: findElement(net, state.renamingId) ? state.renamingId : null,
     };
 };
 

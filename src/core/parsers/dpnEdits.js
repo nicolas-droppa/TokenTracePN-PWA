@@ -47,11 +47,11 @@ function changesFor(code, statements, command) {
             return [appendLine(code, statements, `${command.source} -> ${command.target}${suffix};`, (s) => s.type === 'arc')];
         }
         case 'moveNode':
-            return setAttributes(statements, command.id, { x: Math.round(command.x), y: Math.round(command.y) });
+            return setAttributes(code, statements, command.id, { x: Math.round(command.x), y: Math.round(command.y) });
         case 'setAttribute':
             return command.id.includes('->')
                 ? setArcAttributes(code, statements, command.id, { [command.key]: command.value })
-                : setAttributes(statements, command.id, { [command.key]: command.value });
+                : setAttributes(code, statements, command.id, { [command.key]: command.value });
         case 'updateArc':
             return setArcAttributes(code, statements, command.id, command.values);
         case 'deleteElement':
@@ -93,7 +93,7 @@ function setArcAttributes(code, statements, id, values) {
     const firstAttributes = collectAttributes(first);
     const wasReset = firstAttributes.type === ARC_TYPE.RESET;
 
-    if (rest.length === 0 && !dropWeight) return setAttributes(statements, id, values);
+    if (rest.length === 0 && !dropWeight) return setAttributes(code, statements, id, values);
 
     const merged = {
         ...firstAttributes,
@@ -134,10 +134,11 @@ function totalWeight(statements) {
 }
 
 /**
- * Sets attributes of one element.
+ * Sets attributes of one element. An empty label removes the label attribute (the id is shown instead).
+ * @param {string} code - Source code.
  * @param {Object<string, *>} values - Canonical key -> value, e.g. { x: 10, y: 20 }.
  */
-function setAttributes(statements, id, values) {
+function setAttributes(code, statements, id, values) {
     const owned = statementsOf(statements, id);
     if (owned.length === 0) return [];
 
@@ -145,6 +146,11 @@ function setAttributes(statements, id, values) {
     const missing = [];
 
     for (const [key, value] of Object.entries(values)) {
+        if (key === 'label' && value === '') {
+            changes.push(...removeAttributes(code, owned, key));
+            continue;
+        }
+
         const attr = owned.flatMap((s) => s.attributes).find((a) => canonicalKey(a.key) === key);
         if (attr) changes.push({ from: attr.valueStart, to: attr.end, insert: formatValue(value) });
         else missing.push(writeAttribute(key, value));
@@ -162,6 +168,25 @@ function setAttributes(statements, id, values) {
     const beforeParen = target.attributeList.end - 1;
     const separator = target.attributes.length > 0 ? ', ' : '';
     return [...changes, { from: beforeParen, to: beforeParen, insert: `${separator}${text}` }];
+}
+
+/**
+ * Removes an attribute (all its occurrences) from the statements of one element.
+ * The other attributes keep their original text.
+ * @param {string} code - Source code.
+ * @param {Array<Object>} owned - Statements of the element.
+ * @param {string} key - Canonical attribute key.
+ * @returns {Array<{from: number, to: number, insert: string}>}
+ */
+function removeAttributes(code, owned, key) {
+    return owned
+        .filter((statement) => statement.attributes.some((attr) => canonicalKey(attr.key) === key))
+        .flatMap((statement) => {
+            const kept = statement.attributes
+                .filter((attr) => canonicalKey(attr.key) !== key)
+                .map((attr) => code.slice(attr.start, attr.end));
+            return replaceAttributeList(statement, kept.join(', '));
+        });
 }
 
 /**
