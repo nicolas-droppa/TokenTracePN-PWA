@@ -38,3 +38,8 @@ project-dump.txt
 *.patch
 *.diff
 project-dump.txt
+
+# Py
+student-kit/.venv/
+__pycache__/
+.pytest_cache/
