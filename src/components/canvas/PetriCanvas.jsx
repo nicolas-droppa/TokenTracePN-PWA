@@ -14,6 +14,8 @@ import { cellToCanvas } from '../../utils/grid';
 import { useElementSize } from '../../hooks/useElementSize';
 import { CanvasRulers } from './components/CanvasRulers';
 import { ElementPopup } from './components/ElementPopup';
+import { QuickActionsBar } from './components/QuickActionsBar';
+import { InlineRename } from './components/InlineRename';
 import { arcOffsets } from '../../utils/geometry';
 
 export const PetriCanvas = () => {
@@ -28,7 +30,6 @@ export const PetriCanvas = () => {
     const addTransition = usePetriStore((s) => s.addTransition);
     const moveNode = usePetriStore((s) => s.moveNode);
     const select = usePetriStore((s) => s.select);
-    const deleteElement = usePetriStore((s) => s.deleteElement);
     const mode = usePetriStore((s) => s.mode);
     const marking = usePetriStore((s) => s.marking);
     const fire = usePetriStore((s) => s.fire);
@@ -60,7 +61,7 @@ export const PetriCanvas = () => {
         handleMouseMove,
         startDraggingNode,
         stopDraggingNode,
-    } = useCanvasInteractions({ selectedTool, setSelectedTool, cancelConnecting, addPlace, addTransition, moveNode, getCanvasCoordinates, startPanning, select, deleteElement });
+    } = useCanvasInteractions({ selectedTool, setSelectedTool, cancelConnecting, addPlace, addTransition, moveNode, getCanvasCoordinates, startPanning, select });
 
     // While dragging, the dragged node is drawn at its preview position (not yet in the store)
     const places = React.useMemo(
@@ -185,6 +186,8 @@ export const PetriCanvas = () => {
             </svg>
             
             <ElementPopup width={width} height={height} pan={pan} zoom={zoom} />
+            <QuickActionsBar width={width} height={height} pan={pan} zoom={zoom} hidden={Boolean(dragPosition) || isPanning} />
+            <InlineRename pan={pan} zoom={zoom} />
         </div>
     );
 };

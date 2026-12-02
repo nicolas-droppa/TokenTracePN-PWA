@@ -42,3 +42,16 @@ describe('code edits with several arc types', () => {
             .toBe(`${NET}p -> t (t: "inhibitor");\np -> t (t: "read");`);
     });
 });
+
+describe('label edits', () => {
+    it('removes the label attribute when the new label is empty', () => {
+        const code = 'place p (x: 1, l: "Idle", m: 2);';
+        expect(applyCommandToCode(code, { type: 'setAttribute', id: 'p', key: 'label', value: '' }))
+            .toBe('place p (x: 1, m: 2);');
+    });
+
+    it('removes the whole attribute list when the label was the only attribute', () => {
+        expect(applyCommandToCode('place p (l: "Idle");', { type: 'setAttribute', id: 'p', key: 'label', value: '' }))
+            .toBe('place p;');
+    });
+});

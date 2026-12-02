@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useElementSize } from '../useElementSize';
 import { computePopupPosition, getAnchor } from './helpers/popupPosition';
 
-export const usePopupPosition = (element, { pan, zoom, width, height, places = [], transitions = [] } = {} ) => {
+export const usePopupPosition = (element, { pan, zoom, width, height, places = [], transitions = [], sideHeight } = {}) => {
     const popupRef = useRef(null);
     const { width: popupWidth, height: popupHeight } = useElementSize(popupRef);
 
@@ -20,6 +20,7 @@ export const usePopupPosition = (element, { pan, zoom, width, height, places = [
             popup: { width: popupWidth, height: popupHeight },
             bounds: { width, height },
             pan,
+            sideHeight,
             zoom,
         });
     }, [anchor, popupWidth, popupHeight, width, height, pan, zoom]);

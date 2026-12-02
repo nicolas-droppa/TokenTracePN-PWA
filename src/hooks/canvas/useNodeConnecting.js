@@ -6,7 +6,6 @@ import { ARC_TYPE } from '../../constants/net.js';
 export const useNodeConnecting = (node, onMouseDown) => {
   const selectedTool        = usePetriStore((s) => s.selectedTool);
   const connectingSourceId  = usePetriStore((s) => s.connectingSourceId);
-  const openInspector       = usePetriStore((s) => s.openInspector);
   const startConnecting     = usePetriStore((s) => s.startConnecting);
   const finishConnecting    = usePetriStore((s) => s.finishConnecting);
   const cancelConnecting    = usePetriStore((s) => s.cancelConnecting);
@@ -55,7 +54,7 @@ export const useNodeConnecting = (node, onMouseDown) => {
     onMouseDown?.(e);
   };
 
-  const longPress = useLongPress(() => openInspector(node.id));
+  const longPress = useLongPress(() => select(node.id)); // touch: same as a click, shows quick actions
 
   const cursorClass =
     mode === 'run'
@@ -68,11 +67,6 @@ export const useNodeConnecting = (node, onMouseDown) => {
     className: `transition-colors duration-200 ${cursorClass}`,
     onMouseDown: handleMouseDown,
     onClick: handleNodeClick,
-    onDoubleClick: (e) => {
-      e.stopPropagation();
-      if (mode === 'run' && node.type === 'transition') return;
-      openInspector(node.id);
-    },
     'data-element-id': node.id,
     'data-element-type': node.type,
     ...longPress,

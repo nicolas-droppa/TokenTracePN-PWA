@@ -21,10 +21,9 @@ export const ArcEdge = ({ arc, sourceNode, targetNode, offset = 0 }) => {
   const activeThemeKey = useSettingsStore((state) => state.activeTheme);
   const theme = THEMES[activeThemeKey] || THEMES.dark;
   const select = usePetriStore((state) => state.select);
-  const openInspector = usePetriStore((s) => s.openInspector);
   const isSelected = usePetriStore((state) => state.selectedId === arc.id);
 
-  const longPress = useLongPress(() => openInspector(arc.id));
+  const longPress = useLongPress(() => select(arc.id)); // touch and click shows quick actions
 
   if (!sourceNode || !targetNode) return null;
 
@@ -81,7 +80,6 @@ export const ArcEdge = ({ arc, sourceNode, targetNode, offset = 0 }) => {
         pointerEvents="stroke"
         className="cursor-pointer"
         onClick={handleClick}
-        onDoubleClick={handleDoubleClick}
         {...longPress}
       />
 

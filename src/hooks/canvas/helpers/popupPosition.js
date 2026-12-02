@@ -31,7 +31,13 @@ const getNodeRadiusPx = (element) => {
     return 0;
 };
 
-export const computePopupPosition = ({ element, anchor, popup, bounds, pan, zoom }) => {
+/**
+ * Screen position of a popup next to an element: above it, or below when it does not fit.
+ * The quick actions bar passes the height of edit form, so both open on the same side.
+ * @param {Object} options
+ * @param {number} [options.sideHeight] - Height used only to choose the side (up/down).
+ */
+export const computePopupPosition = ({ element, anchor, popup, bounds, pan, zoom, sideHeight }) => {
     if (!anchor || !popup.width || !popup.height) return null;
 
     const canvasAnchor = cellToCanvas(anchor);
@@ -41,6 +47,7 @@ export const computePopupPosition = ({ element, anchor, popup, bounds, pan, zoom
     const anchorY = screenAnchor.y;
     const popupWidth = popup.width;
     const popupHeight = popup.height;
+    const decideHeight = Math.max(sideHeight ?? 0, popupHeight);
     const nodeRadius = (getNodeRadiusPx(element) + CANVAS_CONFIG.POPUP_TO_ELEMENT_GAP_PX) * zoom;
     const border = CANVAS_CONFIG.POPUP_BORDER_PX;
     const usableMinX = border;
@@ -48,25 +55,19 @@ export const computePopupPosition = ({ element, anchor, popup, bounds, pan, zoom
     const usableMinY = border;
     const usableMaxY = Math.max(border, bounds.height - CANVAS_CONFIG.RULER_THICKNESS_PX - border);
 
-    const candidates = [
-        { side: 'up', left: anchorX - popupWidth / 2, top: anchorY - nodeRadius - popupHeight },
-        { side: 'down', left: anchorX - popupWidth / 2, top: anchorY + nodeRadius },
-    ];
-
-    const fitsCandidate = (candidate) =>
-        candidate.top >= usableMinY &&
-        candidate.top + popupHeight <= usableMaxY &&
-        ((candidate.side === 'up' && candidate.top + popupHeight <= anchorY - nodeRadius) ||
-            (candidate.side === 'down' && candidate.top >= anchorY + nodeRadius));
-
+    // Choose the side with the deciding height
+    const fitsUp = anchorY - nodeRadius - decideHeight >= usableMinY;
+    const fitsDown = anchorY + nodeRadius + decideHeight <= usableMaxY;
     const spaceUp = anchorY - nodeRadius - usableMinY;
     const spaceDown = usableMaxY - (anchorY + nodeRadius);
+    const side = fitsUp ? 'up' : fitsDown ? 'down' : spaceDown > spaceUp ? 'down' : 'up';
 
-    const chosen = candidates.find(fitsCandidate)
-        ?? (spaceDown > spaceUp ? candidates[1] : candidates[0]);
+    // Place the popup with its real size on that side
+    const chosenLeft = anchorX - popupWidth / 2;
+    const chosenTop = side === 'up' ? anchorY - nodeRadius - popupHeight : anchorY + nodeRadius;
 
-    const left = Math.min(Math.max(chosen.left, usableMinX), Math.max(usableMinX, usableMaxX - popupWidth));
-    const top = Math.min(Math.max(chosen.top, usableMinY), Math.max(usableMinY, usableMaxY - popupHeight));
+    const left = Math.min(Math.max(chosenLeft, usableMinX), Math.max(usableMinX, usableMaxX - popupWidth));
+    const top = Math.min(Math.max(chosenTop, usableMinY), Math.max(usableMinY, usableMaxY - popupHeight));
 
-    return { left, top, side: chosen.side };
+    return { left, top, side };
 };
