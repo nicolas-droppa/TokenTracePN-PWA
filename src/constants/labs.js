@@ -20,3 +20,5 @@ export const LAB_TAB = {
 };
 
 export const LAB_TABS = Object.values(LAB_TAB);
+
+export const PYTHON_MATRIX_NAMES = { input: 'I', output: 'O', read: 'R', inhibitor: 'H', reset: 'RST' };
