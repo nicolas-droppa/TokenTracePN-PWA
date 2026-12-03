@@ -22,3 +22,24 @@ export const LAB_TAB = {
 export const LAB_TABS = Object.values(LAB_TAB);
 
 export const PYTHON_MATRIX_NAMES = { input: 'I', output: 'O', read: 'R', inhibitor: 'H', reset: 'RST' };
+
+export const LAB_SERVER = {
+    URL: 'http://127.0.0.1:5000',
+    API_VERSION: 1,
+    RUN_TIMEOUT_MS: 8000,           // handbreake for infinite loops (server kills the process) 
+    HEALTH_TIMEOUT_MS: 2000,
+};
+
+export const SERVER_STATUS = {
+    UNKNOWN: 'unknown',
+    ONLINE: 'online',
+    OFFLINE: 'offline',
+    OUTDATED: 'outdated',
+};
+
+export const LAB_CLIENT_ERROR = {
+    OFFLINE: 'offline',
+    NO_RESPONSE: 'noResponse',
+    CANCELLED: 'cancelled',
+    BAD_RESPONSE: 'badResponse',
+};
