@@ -23,5 +23,26 @@
     "actions": {
         "resetTooltip": "Nahradiť tvoj kód šablónou",
         "checkTooltip": "Skontrolovať riešenie"
+    },
+    "server": {
+        "unknown": "Server neoverený",
+        "online": "Server je spustený",
+        "offline": "Server je vypnutý",
+        "outdated": "Server je zastaraný"
+    },
+    "serverHint": {
+        "unknown": "Overí sa po otvorení labu.",
+        "online": "Terminál so serverom nechaj otvorený.",
+        "offline": "Spusti server v priečinku student-kit.",
+        "outdated": "Aktualizuj a reštartuj lokálny server."
+    },
+    "serverPopover": {
+        "title": "Server labov",
+        "command": "Spusti server príkazom pre svoj systém:",
+        "linuxMac": "Linux / macOS",
+        "windows": "Windows",
+        "recheck": "Overiť znova",
+        "checking": "Overujem…",
+        "close": "Zavrieť stav servera"
     }
 }

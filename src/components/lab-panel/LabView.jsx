@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useLabStore, selectLabStatus, missingRequirements } from '../../store/useLabStore';
 import { useDebouncedCallback } from '../../hooks/useDebouncedCallback';
+import { useServerPolling } from '../../hooks/useServerPolling';
 import { LabTabs } from './components/LabTabs';
 import { LabHeader } from './components/LabHeader';
 import { LabDescription } from './components/LabDescription';
@@ -22,6 +23,7 @@ export const LabView = ({ lab }) => {
     const editorRef = useRef(null);
 
     const status = useLabStore(selectLabStatus(lab));
+    useServerPolling();
     const solvedLabs = useLabStore((s) => s.solvedLabs);
     const savedCode = useLabStore((s) => s.codeByLab[lab.id]);
     const setLabCode = useLabStore((s) => s.setLabCode);

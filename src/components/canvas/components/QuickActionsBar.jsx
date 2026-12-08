@@ -1,11 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../store/useSettingsStore';
 import { usePetriStore } from '../../../store/usePetriStore';
 import { selectSelectedElement } from '../../../store/slices/editorSlice';
 import { usePopupPosition } from '../../../hooks/canvas/usePopupPosition';
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
-import { useClickOutside } from '../../../hooks/useClickOutside';
+import { useDismiss } from '../../../hooks/useDismiss';
 import { quickActionsFor, quickActionCommand } from '../helpers/quickActions';
 import { arcTypeOptions } from '../../../core/arcTypeRules';
 import { QUICK_ACTION_ICONS, QUICK_ACTION_SHORTCUTS } from '../../../constants/quickActions';
@@ -42,7 +42,8 @@ const Bar = ({ element, width, height, pan, zoom }) => {
 
     const [isTypeMenuOpen, setTypeMenuOpen] = useState(false);
     const typeMenuRef = useRef(null);
-    useClickOutside(typeMenuRef, () => setTypeMenuOpen(false));
+    const closeTypeMenu = useCallback(() => setTypeMenuOpen(false), []);
+    useDismiss(typeMenuRef, isTypeMenuOpen, closeTypeMenu);
 
     const { popupRef, position } = usePopupPosition(element, {
         pan, zoom, width, height, places, transitions,

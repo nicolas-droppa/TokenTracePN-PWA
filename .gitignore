@@ -43,3 +43,4 @@ project-dump.txt
 student-kit/.venv/
 __pycache__/
 .pytest_cache/
+pnpm-lock.yaml

@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useClickOutside } from '../../../hooks/useClickOutside';
+import { useDismiss } from '../../../hooks/useDismiss';
 import { MENUS } from '../../../constants/menu';
 import { PANELS } from '../../../constants/workspace';
 import { useWorkspaceStore } from '../../../store/useWorkspaceStore';
@@ -20,7 +20,7 @@ export const MenuBar = () => {
 
     const closeMenu = useCallback(() => setOpenMenu(null), []);
     const toggleMenu = (id) => setOpenMenu((current) => (current === id ? null : id));
-    useClickOutside(ref, closeMenu);
+    useDismiss(ref, Boolean(openMenu), closeMenu);
 
     const showPanel = useWorkspaceStore((s) => s.showPanel);
     const resetLayout = useWorkspaceStore((s) => s.resetLayout);

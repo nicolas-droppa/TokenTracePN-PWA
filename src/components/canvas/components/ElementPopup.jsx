@@ -1,14 +1,12 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../store/useSettingsStore';
 import { usePetriStore } from '../../../store/usePetriStore';
 import { ElementForm } from '../../inspector/ElementForm';
-import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
-import { POPUP_SHORTCUTS } from '../../../constants/shortcuts';
 import { selectInspectedElement } from '../../../store/slices/editorSlice';
 import { Divider } from '../../ui/Divider';
 import { usePopupPosition } from '../../../hooks/canvas/usePopupPosition';
-import { useClickOutside } from '../../../hooks/useClickOutside';
+import { useDismiss } from '../../../hooks/useDismiss';
 import { MOBILE_MEDIA_QUERY } from '../../../constants/workspace';
 import { CANVAS_CONFIG } from '../../../constants/layout';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
@@ -28,10 +26,17 @@ const PopupCard = ({ element, width, height, pan, zoom }) => {
     const select = usePetriStore((s) => s.select);
 
     const back = closeInspector;
-    const close = () => {
+    const close = useCallback(() => {
         closeInspector();
         select(null);
-    };
+    }, [closeInspector, select]);
+    const handleDismiss = useCallback((reason) => {
+        if (reason === 'escape') {
+            closeInspector();
+            return;
+        }
+        close();
+    }, [close, closeInspector]);
 
     const places = usePetriStore((s) => s.places);
     const transitions = usePetriStore((s) => s.transitions);
@@ -46,11 +51,7 @@ const PopupCard = ({ element, width, height, pan, zoom }) => {
         transitions,
     });
 
-    useClickOutside(popupRef, close);
-
-    useKeyboardShortcuts([
-        { codes: POPUP_SHORTCUTS.close, handler: back, enabled: Boolean(element) },
-    ]);
+    useDismiss(popupRef, Boolean(element), handleDismiss);
 
     const typeLabel = element.type ? t(`common:net.${element.type}`) : '';
 

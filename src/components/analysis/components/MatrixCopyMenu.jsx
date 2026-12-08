@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, useTheme } from '../../../store/useSettingsStore';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard';
-import { useClickOutside } from '../../../hooks/useClickOutside';
+import { useDismiss } from '../../../hooks/useDismiss';
 import { toLatex, toArray } from '../../../core/analysis/matrixExport';
 import { notify } from '../../notifications/notify.jsx';
 import { NOTIFY_STATUS, NOTIFY_TOPIC } from '../../../constants/notifications';
@@ -41,7 +41,8 @@ export const MatrixCopyMenu = ({ matrix }) => {
         setIsOpen(false);
     };
 
-    useClickOutside(menuRef, () => isOpen && setIsOpen(false));
+    const closeMenu = useCallback(() => setIsOpen(false), []);
+    useDismiss(menuRef, isOpen, closeMenu);
 
     return (
         <div className="relative px-2" ref={menuRef}>
