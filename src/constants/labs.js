@@ -23,18 +23,36 @@ export const LAB_TABS = Object.values(LAB_TAB);
 
 export const PYTHON_MATRIX_NAMES = { input: 'I', output: 'O', read: 'R', inhibitor: 'H', reset: 'RST' };
 
-export const LAB_SERVER = {
-    URL: 'http://127.0.0.1:5000',
-    API_VERSION: 1,
-    RUN_TIMEOUT_MS: 8000,           // handbreake for infinite loops (server kills the process) 
-    HEALTH_TIMEOUT_MS: 2000,
-};
-
 export const SERVER_STATUS = {
     UNKNOWN: 'unknown',
     ONLINE: 'online',
     OFFLINE: 'offline',
     OUTDATED: 'outdated',
+};
+
+export const SERVER_START_COMMANDS = [
+    {
+        platform: 'linuxMac',
+        command: 'cd student-kit && source .venv/bin/activate && python3 server.py',
+    },
+    {
+        platform: 'windows',
+        command: 'cd student-kit && .venv\\Scripts\\activate && python server.py',
+    },
+];
+
+export const LAB_SERVER = {
+    URL: 'http://127.0.0.1:5000',
+    API_VERSION: 1,
+    RUN_TIMEOUT_MS: 8000,           // safety net in case the server never answers
+    HEALTH_TIMEOUT_MS: 2000,
+    POLL_MS: {
+        [SERVER_STATUS.UNKNOWN]: 5000,
+        [SERVER_STATUS.OFFLINE]: 5000,
+        [SERVER_STATUS.OUTDATED]: 15000,
+        [SERVER_STATUS.ONLINE]: 30000,
+    },
+    MAX_POLL_MS: 30000,
 };
 
 export const LAB_CLIENT_ERROR = {
@@ -43,3 +61,5 @@ export const LAB_CLIENT_ERROR = {
     CANCELLED: 'cancelled',
     BAD_RESPONSE: 'badResponse',
 };
+
+export const RUN_STATUS = { IDLE: 'idle', RUNNING: 'running', DONE: 'done' };

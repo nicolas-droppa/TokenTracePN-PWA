@@ -41,7 +41,7 @@ export const LabBarItem = ({ lab, isActive = false, onClick }) => {
             aria-label={`${title}, ${statusLabel}`}
             aria-pressed={isActive}
             onClick={onClick}
-            className="group relative flex h-12 w-full cursor-pointer items-center justify-center"
+            className="group relative flex h-12 w-full shrink-0 cursor-pointer items-center justify-center"
         >
             <LabIconBox lab={lab} isActive={isActive} isLocked={isLocked} />
 

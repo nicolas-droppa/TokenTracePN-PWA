@@ -23,5 +23,26 @@
     "actions": {
         "resetTooltip": "Replace your code with the template",
         "checkTooltip": "Check your solution"
+    },
+    "server": {
+        "unknown": "Server not checked",
+        "online": "Server online",
+        "offline": "Server offline",
+        "outdated": "Server outdated"
+    },
+    "serverHint": {
+        "unknown": "Checked when you open a lab.",
+        "online": "Keep the server terminal open.",
+        "offline": "Start the server in the student-kit folder.",
+        "outdated": "Update and restart the local lab server."
+    },
+    "serverPopover": {
+        "title": "Lab server",
+        "command": "Start the server with the command for your platform:",
+        "linuxMac": "Linux / macOS",
+        "windows": "Windows",
+        "recheck": "Check again",
+        "checking": "Checking…",
+        "close": "Close server status"
     }
 }

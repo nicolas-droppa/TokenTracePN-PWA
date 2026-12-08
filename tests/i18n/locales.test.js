@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { execSync } from 'node:child_process';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '@/constants/languages';
 import { DIAGNOSTIC_CODES } from '@/constants/diagnostics';
-import { LAB_TABS, LAB_STATUS_KEYS } from '@/constants/labs';
+import { LAB_TABS, LAB_STATUS_KEYS, SERVER_STATUS } from '@/constants/labs';
 import { MATRIX_VIEWS } from '@/constants/matrices';
 import { PANELS } from '@/constants/workspace';
 
@@ -92,6 +92,10 @@ describe('dynamic translation keys', () => {
     const cases = {
         'lab tabs': LAB_TABS.map((tab) => `labPanel:tabs.${tab}`),
         'lab statuses': Object.values(LAB_STATUS_KEYS),
+        'server statuses': Object.values(SERVER_STATUS).map((status) => `labPanel:server.${status}`),
+        'server hints': Object.values(SERVER_STATUS).map((status) => `labPanel:serverHint.${status}`),
+        'server popover': ['linuxMac', 'windows', 'checking', 'recheck']
+            .map((key) => `labPanel:serverPopover.${key}`),
         'matrix views': MATRIX_VIEWS.map((view) => `matrices:views.${view.key}`),
         'panel titles': PANELS.map(({ id }) => `workspace:panels.${id}`),
     };
